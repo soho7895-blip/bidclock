@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Split a batch across vendor quotes. Check idle time, setup fees, deadlines and budget before sending work.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>BidClock · Quote planner</title>
+<style>
+*{box-sizing:border-box} :root{--paper:#f8f7f1;--ink:#162d2e;--rule:#d4d6cc;--pine:#146654;--mint:#d7f2ca;--chili:#b9421c;--muted:#536865;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums} h1,h2,p{margin:0} button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button{border:1px solid var(--rule);background:transparent;border-radius:6px;min-height:38px;padding:8px 13px;font-size:.89rem;font-weight:600}button:hover{border-color:var(--pine);background:#eee}button:disabled{cursor:default;opacity:.45}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #cc6436;outline-offset:2px}header,main,footer{width:min(1190px,92%);margin:auto}
+header,.row,.tools,.presets{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding:21px 0;border-bottom:1px solid var(--ink)}header strong{display:flex;align-items:center;gap:10px;font-size:1.34rem;letter-spacing:-.9px}header svg{width:32px;height:32px}header small{font:12px var(--mono);color:var(--muted);text-align:right}
+.intro{padding:36px 0 27px;display:flex;justify-content:space-between;gap:18px;align-items:end;flex-wrap:wrap}h1{font:clamp(2.1rem,4.3vw,3.65rem)/1 Georgia,serif;letter-spacing:-.045em}.intro p{margin-top:12px;color:var(--muted);max-width:65ch}.presets{gap:6px;flex-wrap:wrap;justify-content:flex-start}.presets button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+main>section.workspace{display:grid;grid-template-columns:1.07fr 1fr;gap:22px;align-items:start}.desk,.sheet{min-width:0;border:1px solid var(--rule);border-radius:12px;background:#fff;padding:clamp(15px,2.1vw,30px)}h2{font:600 1.14rem/1.32 system-ui;letter-spacing:-.025em} h2 span,.eyebrow{font:600 .75rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}h2 span{margin-right:11px}.job{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0 25px}
+label,.gridhead,.key{font-size:.8rem;font-weight:600;color:var(--muted)}input{display:block;min-width:0;width:100%;border:1px solid #c7cdc5;border-radius:5px;background:#fbfcf8;height:43px;padding:8px;font:600 1rem var(--mono);color:var(--ink)}input[aria-invalid=true]{border-color:var(--chili);background:#fff1e6}label input{margin-top:6px}.quotes{border-top:1px solid var(--rule);padding-top:20px}.qrow,.gridhead{display:grid;grid-template-columns:1.3fr 1fr 1fr .95fr 1fr 32px;gap:7px;align-items:center}.qrow{margin:9px 0}.qrow input{font-size:.91rem;padding:5px;height:40px;margin:0}.qrow label{min-width:0}.gridhead{margin-top:13px;font-size:.71rem;line-height:1.3}.qrow label span{display:none}.remove{padding:0;min-height:32px;font-size:1.15rem;border:0}.note,footer{color:var(--muted);font-size:.82rem;margin-top:15px}.note{max-width:68ch}.add{color:var(--pine);border-color:transparent;padding:5px}.warn{color:var(--chili);font-weight:600;font-size:.95rem;margin-top:8px}
+.sheet{padding:0;overflow:hidden}.verdict{background:var(--ink);color:#fff;padding:24px 26px 26px}.verdict .eyebrow{color:#c6d9d1}.marker{color:#183827;background:var(--mint);border-radius:3px;padding:6px 9px;font:bold .74rem var(--mono);text-transform:uppercase;letter-spacing:.045em}.marker.alert{background:#fed0a4;color:#65270c}.total{margin:19px 0 5px;font:600 clamp(2.1rem,4.5vw,3.65rem)/1.1 var(--mono);letter-spacing:-.075em;overflow-wrap:anywhere}.total small{font:500 .95rem var(--mono);letter-spacing:normal}.verdict p{color:#dfefe6;font-size:.95rem}.tickets{padding:22px 26px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px}.stats div{border-bottom:1px solid var(--rule);padding-bottom:13px;overflow-wrap:anywhere}.stats b{display:block;font:600 1.1rem var(--mono);margin-top:6px}.ticket{padding:14px 0;border-bottom:1px dashed #bfc9c6;overflow-wrap:anywhere}.ticket b{font-size:.96rem}.ticket strong{font:600 .94rem var(--mono)}.ticket p{color:var(--muted);font-size:.82rem;margin-top:5px}.rail{height:12px;background:#efefea;border-radius:3px;overflow:hidden;display:flex;margin:9px 0}.setup{background:repeating-linear-gradient(130deg,#bcc2bb 0 3px,#e0e2de 3px 6px)}.work{background:var(--pine)}.legend{font-size:.76rem;color:var(--muted);display:flex;align-items:center;gap:6px}.legend i{width:12px;height:11px;border-radius:1px}.legend i:nth-of-type(2){margin-left:8px}.tools{margin-top:18px;flex-wrap:wrap;justify-content:flex-start}.primary{background:var(--pine);border-color:var(--pine);color:white}.primary:hover{background:var(--ink)}details{border-top:1px solid var(--rule);margin-top:24px;padding:17px 0;font-size:.88rem}summary{font-weight:650;cursor:pointer}details p{max-width:82ch;margin:12px 0;color:var(--muted)}footer{padding:14px 0 28px;border-top:1px solid var(--rule)}[hidden]{display:none!important}
+@media(max-width:970px){main>section.workspace{grid-template-columns:1fr}.intro{padding-top:24px}.job{grid-template-columns:repeat(4,1fr)}.sheet .verdict,.tickets{padding:20px}}@media(max-width:575px){.job{grid-template-columns:1fr 1fr;gap:10px}.gridhead{display:none}.qrow{grid-template-columns:1fr 1fr 1fr;gap:8px;border-top:1px dotted var(--rule);padding-top:9px;margin-top:12px}.qrow label span{display:block;font-size:.68rem;margin-bottom:4px}.qrow label:first-child{grid-column:1 / 3;grid-row:1}.qrow label:nth-child(2),.qrow label:nth-child(3){grid-row:2}.qrow label:nth-child(4){grid-row:2}.qrow label:nth-child(5){grid-column:1 / 3;grid-row:3}.remove{grid-column:3;grid-row:1;justify-self:end;width:35px}.presets button{font-size:.8rem;padding:7px 9px}.row{flex-wrap:wrap;gap:6px}.intro p{font-size:.95rem}.stats{gap:9px}.stats b{font-size:.95rem}.stats .key{font-size:.73rem}header small{max-width:131px;line-height:1.5}input,.qrow input{font-size:1rem}.tickets{padding:16px}.desk{padding:15px}header{padding:14px 0}.workspace .sheet{grid-row:2}.sheet .total{font-size:2.4rem}.job{margin-top:14px}.verdict p{margin-top:10px}}
+@media print{.desk,.presets,.tools,details,header small{display:none!important}main>section.workspace{display:block}.sheet,.verdict,.verdict p,.verdict .eyebrow{color:black;background:white}.verdict{border-bottom:1px solid black}.ticket{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><strong><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><circle cx="18" cy="18" r="15" stroke="#146654" stroke-width="4"/><path d="M18 9v10h8" stroke="#162d2e" stroke-width="3"/><circle cx="29" cy="8" r="4" fill="#dd6130"/></svg>BidClock</strong><small>LOCAL ONLY / NO BOOKING</small></header>
+<main>
+<section class="intro"><div><h1>Can we make the deadline?</h1><p>Compare quotes for one batch. Split the work, count setup fees and see when everyone finishes.</p></div><div class="presets" aria-label="Sample briefs"><button data-demo="base" aria-pressed="true">Sample job</button><button data-demo="rush" aria-pressed="false">45-min rush</button><button data-demo="low" aria-pressed="false">Tiny budget</button></div></section>
+<section class="workspace">
+<div class="desk">
+<h2><span>01</span>Job brief</h2>
+<div class="job">
+<label>Units<input id="count" inputmode="numeric" maxlength="6" value="24"></label>
+<label>Unit label<input id="unit" maxlength="24" value="clips"></label>
+<label>Deadline (min)<input id="due" inputmode="numeric" maxlength="6" value="90"></label>
+<label>Budget (USDC)<input id="budget" maxlength="16" inputmode="decimal" value="50"></label>
+</div>
+<div class="quotes"><div class="row"><h2><span>02</span>Provider quotes</h2><button id="add" class="add">+ Add provider</button></div><div class="gridhead" aria-hidden="true"><div>Alias</div><div>USDC / unit</div><div>Fixed fee</div><div>Setup min</div><div>Min / unit</div><div></div></div><div id="quotes"></div>
+<p class="note">Use aliases and all-in prices. One queue per provider, all starting together. Fixed fees apply only to providers who receive work.</p>
+<p class="warn" id="error" role="alert"></p></div></div>
+<div class="sheet" id="result">
+<div class="verdict" aria-live="polite"><div class="row"><span class="eyebrow" id="label">Cheapest split</span><span id="state" class="marker"></span></div><div class="total"><span id="cost"></span> <small id="currency">USDC</small></div><p id="summary"></p></div>
+<div class="tickets"><div class="stats"><div><span class="key">Earliest within budget</span><b id="first"></b></div><div><span id="comparison" class="key">Savings vs. solo</span><b id="saving"></b></div></div>
+<div class="row"><h2 id="route">Draft tickets</h2><span class="legend"><i class="setup"></i>Setup<i class="work"></i>Work</span></div>
+<div id="list"></div><p class="note" id="unused"></p>
+<div class="tools"><button id="save" class="primary">Download tickets ↓</button><button id="print">Print plan</button></div><p class="note">Example prices, not live bids. Calculations stay in this tab. No wallet, payments or provider contact.</p></div>
+</div>
+</section>
+<details><summary>How is the cheapest plan found?</summary><p>BidClock checks every possible group of up to eight providers. For each group it fills the lowest per-unit price first, up to each provider’s time limit. It counts each active provider’s fixed fee once. Of plans with the same total it favors fewer providers. It also checks the best one-provider option at the same deadline.</p><p>Longer deadlines never reduce capacity. A binary search finds the first whole minute that works under the cap. Jobs must be interchangeable; this is not a model for sequential steps, travel or uncertain delivery times. Money is stored as integer millionths of a USDC.</p><p>Sample: Sage looks cheap at 0.80 per clip, but the 70-minute setup only leaves time for four clips. Those four are not worth a 9 USDC opening fee. Edit the setup or fee to see the plan change.</p></details>
+</main><footer>BidClock · Independent quote planner · No network requests or tracking · Built with AI assistance for Merry Shipmas 2026.</footer>
+<script id="optimizer">
+'use strict';
+function money(v) {
+ if (!/^(?:[0-9]{1,9}(?:\.[0-9]{1,6})?|\.[0-9]{1,6})$/.test(v)) throw Error('Enter non-negative prices with up to six decimal places.');
+ const [a,b='']=v.split('.'); return BigInt(a||'0')*1000000n+BigInt(b.padEnd(6,'0'));
+}
+function show(m){return (m/1000000n).toString()+'.'+(m%1000000n).toString().padStart(6,'0').replace(/0+$/,'').padEnd(2,'0')}
+function compareString(a,b){return a<b?-1:a>b?1:0}
+function cap(q,t){return Math.max(0,Math.floor((t-q.setup)/q.minutes))}
+function cost(q,n){return n?BigInt(n)*q.rate+q.fee:0n}
+function lowerVector(a,b){for(let i=0;i<a.length;i++) if(a[i]!==b[i])return a[i]<b[i]; return false}
+function solve(j,t,solo=false){
+ const qs=j.quotes; const order=qs.map((_,i)=>i).sort((a,b)=>compareString(qs[a].rate,qs[b].rate)||compareString(qs[a].name.toLowerCase(),qs[b].name.toLowerCase()));
+ const caps=qs.map(q=>cap(q,t));if(caps.reduce((a,b)=>a+b,0)<j.count)return null;
+ let best=null;
+ for(let mask=1;mask<(1<<qs.length);mask++){
+  if(solo&&(mask&(mask-1)))continue;
+  let left=j.count,total=0n,active=0,units=qs.map(()=>0);
+  for(const i of order){
+   if(!(mask&(1<<i)))continue;
+   const n=Math.min(caps[i],left); if(!n)continue;
+   active++;units[i]=n;total+=cost(qs[i],n);left-=n;
+   if(!left)break;
+  }
+  if(!left&&(!best||total<best.total||(total===best.total&&(active<best.active||(active===best.active&&lowerVector(units,best.units))))))best={total,units,active};
+ }
+ return best;
+}
+function earliest(j){
+ let lo=0,hi=Math.max(...j.quotes.map(q=>q.setup+j.count*q.minutes));
+ if(solve(j,hi).total>j.budget)return null;
+ while(hi-lo>1){const m=Math.floor((hi+lo)/2),p=solve(j,m);if(p&&p.total<=j.budget)hi=m;else lo=m}
+ return hi;
+}
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const set=(id,value)=>$(id).textContent=value;
+const sample=[['Pine','2.20','6','0','3'],['Iris','1.10','3','15','5'],['Sage','0.80','9','70','5']];
+const fields=['Alias','USDC / unit','Fixed fee','Setup min','Min / unit'];
+function addRow(values){
+ if($('quotes').children.length>=8)return;
+ const row=document.createElement('div');row.className='qrow';
+ fields.forEach((txt,i)=>{
+  const label=document.createElement('label'),span=document.createElement('span'),input=document.createElement('input');
+  span.textContent=txt;input.value=values[i];input.maxLength=[24,16,16,6,6][i];
+  if(i>0)input.inputMode=i<3?'decimal':'numeric';
+  label.append(span,input);row.append(label);
+ });
+ const del=document.createElement('button');del.className='remove';del.textContent='×';
+ del.onclick=()=>{row.remove();change();$('add').focus()};
+ row.append(del);$('quotes').append(row);
+}
+function reset(mode){
+ $('count').value='24';$('unit').value='clips';$('due').value=mode==='rush'?'45':'90';$('budget').value=mode==='low'?'4':'50';
+ $('quotes').replaceChildren();sample.forEach(addRow);change(mode);
+}
+function readJob(){
+ function read(box,kind){
+  const v=box.value.trim();
+  try{
+   if(kind==='alias'){if(!/^[a-zA-Z0-9가-힣_-]{1,24}$/.test(v)) throw Error('Use a short alias without spaces.');return v}
+   if(kind==='unit'){if(!/^[a-zA-Z가-힣]{1,24}$/.test(v))throw Error('Use a unit label with letters only.');return v}
+   if(kind==='money')return money(v);
+   if(!/^[0-9]{1,6}$/.test(v)||(Number(v)===0&&kind!=='setup'))throw Error('Use whole units and minutes from 1 to 999999. Setup can be zero.');
+   return Number(v);
+  }catch(e){box.setAttribute('aria-invalid','true');throw e}
+ }
+ const count=read($('count'),'number'),unit=read($('unit'),'unit'),due=read($('due'),'number'),budget=read($('budget'),'money');
+ const names=new Set();
+ const quotes=[...document.querySelectorAll('.qrow')].map(row=>{
+  const [a,b,c,d,e]=row.querySelectorAll('input'),name=read(a,'alias');
+  if(names.has(name.toLowerCase())){a.setAttribute('aria-invalid','true');throw Error('Use a different alias for each provider.')}
+  names.add(name.toLowerCase());
+  return {name,rate:read(b,'money'),fee:read(c,'money'),setup:read(d,'setup'),minutes:read(e,'number')};
+ });
+ return {count,unit,due,budget,quotes};
+}
+let draft='';
+function change(mode=''){
+ document.querySelectorAll('[data-demo]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.demo===mode)));
+ const rows=[...document.querySelectorAll('.qrow')];$('add').disabled=rows.length>=8;
+ rows.forEach((row,i)=>{
+  const b=row.querySelector('button');b.disabled=rows.length<=1;b.setAttribute('aria-label','Remove provider '+(i+1));
+  row.querySelectorAll('input').forEach((f,k)=>f.setAttribute('aria-label','Provider '+(i+1)+' '+fields[k]));
+ });
+ document.querySelectorAll('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));set('error',''); draft='';
+ let j;
+ try{j=readJob()}catch(e){$('result').hidden=true;set('error',e.message);return}
+ $('result').hidden=false;
+ const on=solve(j,j.due),first=earliest(j),ok=on&&on.total<=j.budget;
+ const due=ok?j.due:first,p=due!==null?solve(j,due):null;
+ const solo=p?solve(j,due,true):null,remaining=on?null:j.quotes.reduce((s,q)=>s+cap(q,j.due),0);
+ const status=ok?'On time':!on?'Too tight':'Over budget';
+ set('state',status);$('state').className='marker'+(ok?'':' alert');
+ set('label',ok?'Lowest cost by '+due+' min':p?'Alternative · '+due+' min':'No affordable plan');
+ set('cost',p?show(p.total):'No fit');$('currency').hidden=!p;
+ let why=ok?j.count+' '+j.unit+' within '+due+' min. '+show(j.budget-p.total)+' USDC left.':on?'On-time cost: '+show(on.total)+' USDC, '+show(on.total-j.budget)+' over budget.':'Only '+remaining+' of '+j.count+' '+j.unit+' fit in '+j.due+' min.';
+ if(!ok)why+=p?' Allow '+(due-j.due)+' more min for this split.':' Waiting alone won’t fix the budget.';
+ set('summary',why);
+ set('first',first!==null?first+' min':'None');
+ set('comparison',solo?'Savings vs. solo':'Solo option');
+ set('saving',solo?show(solo.total-p.total)+' USDC':p?'Too slow':'Not feasible');
+ set('route',ok?'Draft tickets':p?'Alternative tickets':'Try another quote');
+ $('list').replaceChildren();$('save').disabled=!p;document.querySelector('.legend').hidden=!p;
+ if(!p){set('unused','Reduce the batch size, raise the cap or find a cheaper provider.');return}
+ const lines=['BidClock | '+(ok?'Draft allocation':'Alternative only'),'Request: '+j.count+' '+j.unit+', '+j.due+' min, '+show(j.budget)+' USDC cap',why,'Plan: '+show(p.total)+' USDC by '+due+' min.',''];
+ let start=1;const unused=[];
+ j.quotes.forEach((q,i)=>{
+  const n=p.units[i];if(!n){unused.push(q.name);return}
+  const end=start+n-1,eta=q.setup+n*q.minutes;
+  const tile=document.createElement('div');tile.className='ticket';
+  const row=document.createElement('div');row.className='row';const name=document.createElement('b'),subtotal=document.createElement('strong');
+  name.textContent=q.name+' · '+j.unit+' '+start+'–'+end;subtotal.textContent=show(cost(q,n))+' USDC';row.append(name,subtotal);
+  const rail=document.createElement('div');rail.className='rail';
+  for(const [cls,amt] of [['setup',q.setup],['work',n*q.minutes]]){const bar=document.createElement('span');bar.className=cls;bar.style.width=100*amt/due+'%';rail.append(bar)}
+  const detail=document.createElement('p');detail.textContent='ETA +'+eta+' min · '+show(q.fee)+' fee + '+n+' × '+show(q.rate);
+  lines.push(name.textContent+' | '+subtotal.textContent+' | '+detail.textContent);
+  tile.append(row,rail,detail);$('list').append(tile);start=end+1;
+ });
+ set('unused',unused.length?'Not needed: '+unused.join(', ')+'.':'All providers used.');
+ draft=lines.join('\n')+'\n\nInterchangeable units; one queue each; simultaneous start. No booking or payment made.\n';
+}
+document.querySelectorAll('[data-demo]').forEach(b=>b.onclick=()=>reset(b.dataset.demo));
+function nextAlias(){
+ const taken=new Set([...document.querySelectorAll('.qrow')].map(row=>row.querySelector('input').value.trim().toLowerCase()));
+ let n=taken.size+1;
+ while(taken.has('quote'+n))n++;
+ return 'Quote'+n;
+}
+$('add').onclick=()=>{addRow([nextAlias(),'1','0','0','1']);change();$('quotes').lastElementChild.querySelector('input').select()};
+document.querySelector('.desk').addEventListener('input',()=>change());
+$('save').onclick=()=>{if(!draft)return;const link=document.createElement('a');link.download='BidClock-tickets.txt';link.href=URL.createObjectURL(new Blob([draft],{type:'text/plain;charset=utf-8'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1200)};
+$('print').onclick=()=>window.print();reset('base');
+</script></body></html>
